@@ -12,27 +12,22 @@ import org.springframework.stereotype.Service;
 public class CommonPasswordService {
     
     private final Set<String> commonPasswords=new HashSet<>();
-    
+
     @PostConstruct
     public void loadPasswords(){
-        InputStream inputStream=getClass().getResourceAsStream("/resources/security/common-passwords.txt");
+        InputStream inputStream=getClass().getResourceAsStream("/security/common-passwords.txt");
         try(BufferedReader reader=new BufferedReader(new InputStreamReader(inputStream))){
             String line;
             while((line=reader.readLine())!=null){
                 commonPasswords.add(line.trim().toLowerCase());
             }
+            System.out.println("common Passwords successfully loaded");
         } catch (Exception e) {
             throw new RuntimeException("Failed to load common passwords",e);
         }
     }
     public boolean isCommonPassword(String password){
         if(password==null) return false;
-        String lowerPassword=password.toLowerCase();
-        for(String commonPassword:commonPasswords){
-            if(lowerPassword.contains(commonPassword)){
-                return true;
-            }
-        }
-        return false;
+        return commonPasswords.contains(password.toLowerCase());
     }
 }
