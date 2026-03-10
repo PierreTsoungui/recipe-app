@@ -24,9 +24,9 @@ public class User {
   private String email;
   @Column(nullable = false, unique = true)
   private String password;
-  @Enumerated(EnumType.STRING)
+
   @Column(nullable = false)
-  private Role role= Role.READER;
+  private String role= "READER";
   @Column(nullable = false)
   private boolean enabled = false;
 
