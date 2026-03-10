@@ -9,8 +9,8 @@ import jakarta.validation.Payload;
 @Constraint(validatedBy = StrongPasswordValidator.class)
 public @interface StrongPassword {
 
-    String message() default"Password must be at least 8 characters long, contain uppercase and lowercase letters, a number, and a special character, and must not be a common password.";    
-    Class<?>[] groups() default {}; 
+    String message() default "Invalid password";
+    Class<?>[] groups() default {} ; 
     Class<? extends Payload>[] payload() default {};
     
 }
