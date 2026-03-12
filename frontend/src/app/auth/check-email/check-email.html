@@ -1,0 +1,32 @@
+<div class="email-card">
+  <h2>You're almost there!</h2>
+
+  <p>We've sent a verification email to:</p>
+  <p><strong>{{ email }}</strong></p>
+
+  <p>Please check your inbox and click the link to activate your account.</p>
+
+  <div class="separator">
+    <span>no email?</span>
+  </div>
+
+  <p>
+    Didn't receive the verification email?
+    <button (click)="resendEmail()" [disabled]="isResending">
+      {{ isResending ? 'Sending...' : 'Send it again' }}
+    </button>
+  </p>
+
+  <!-- Feedback Meldungen mit verbesserten Klassen -->
+  <div *ngIf="message" class="message message-success">
+    {{ message }}
+  </div>
+  
+  <div *ngIf="error" class="message message-error">
+    {{ error }}
+  </div>
+
+  <div class="login-link">
+    <a routerLink="/login">Return to Login</a>
+  </div>
+</div>
