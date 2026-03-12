@@ -1,0 +1,54 @@
+<!-- login.component.html -->
+<div class="form-page">  <!-- ← Geändert -->
+  <div class="form-container">  <!-- ← Geändert -->
+    <h2 class="form-title">Now Login</h2>  <!-- ← Geändert -->
+
+    <!-- General error above the form -->
+    <div *ngIf="generalError" class="error-message general-error">  <!-- ← general-error hinzugefügt -->
+      {{ generalError }}
+    </div>
+
+    <form #loginForm="ngForm" (ngSubmit)="login()" [class.submitted]="submitted">
+      
+      <!-- Username -->
+      <label class="form-label">Username *</label>  <!-- ← Geändert -->
+      <input type="text" 
+             class="form-control"  
+             [(ngModel)]="username" 
+             name="username" 
+             required 
+             #usernameField="ngModel"
+             (input)="onInputChange()"
+             [class.error-border]="submitted && usernameField.invalid" /> 
+      
+      <div class="error-message" *ngIf="submitted && usernameField.invalid">
+        <div *ngIf="usernameField.errors?.['required']">Username is required</div>
+      </div>
+      
+      <!-- Password -->
+      <label class="form-label">Password *</label>
+      <input type="password" 
+             class="form-control"
+             [(ngModel)]="password" 
+             name="password" 
+             required 
+             #passwordField="ngModel"
+             (input)="onInputChange()"
+             [class.error-border]="submitted && passwordField.invalid" /> 
+      
+      <div class="error-message" *ngIf="submitted && passwordField.invalid">
+        <div *ngIf="passwordField.errors?.['required']">Password is required</div>
+      </div>
+      
+      <button type="submit" class="btn btn-primary">  
+        Login
+      </button>
+      
+      <!-- Link to Register -->
+      <p class="form-links"> 
+        Don't have an account? 
+        <a href="/register">Create a new one here</a>
+      </p>
+    </form>
+  </div>
+</div>
