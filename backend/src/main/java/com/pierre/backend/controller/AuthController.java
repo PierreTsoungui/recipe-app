@@ -55,6 +55,6 @@ public class AuthController {
             .secure(false) // Setze auf true in Produktion
             .build();
 
-        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie.toString()).body(Map.of("message", "Login successful"));  ;
+        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie.toString()).body(Map.of("message", "Login successful"));
     }
 }
