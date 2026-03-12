@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { FormsModule, NgForm } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { truncate } from 'fs';
+
 
 @Component({
   selector: 'app-register',
@@ -80,15 +80,16 @@ export class Register {
   // Wird bei jeder Eingabe aufgerufen
   onInputChange() {
     this.submitted = false;
+    this.checkPasswordCriteria();
   }
 
-onPasswordInput() {
+checkPasswordCriteria() {
   const pwd = this.password;
   this.passwordCriteria.hasLowercase = /[a-z]/.test(pwd);
   this.passwordCriteria.hasUppercase = /[A-Z]/.test(pwd);
   this.passwordCriteria.hasNumber = /[0-9]/.test(pwd);
   this.passwordCriteria.hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(pwd);
   this.passwordCriteria.minLength = pwd.length >= 8;
-  this.passwordCriteria.notEmail = this.email?!pwd.includes(this.email):true;
+  this.passwordCriteria.notEmail =  pwd.length > 0 ? (this.email ? !pwd.includes(this.email) : true) : false;
 }
 }
