@@ -1,0 +1,115 @@
+<!-- register.component.html -->
+<div class="register-container">
+  <h2>Register</h2>
+  <p>* Required fields</p>
+  <p>Please fill out the form to create an account.</p>
+
+  <!-- General error above the form -->
+  <div *ngIf="generalError" class="error-message">
+    {{ generalError }}
+  </div>
+
+  <form #registerForm="ngForm" (ngSubmit)="register()">
+
+    <!-- Email - mit (input) Event -->
+    <label>Email *</label>
+    <input type="email" 
+           [(ngModel)]="email" 
+           name="email" 
+           required 
+           #emailField="ngModel"
+           (input)="onInputChange()" />  <!-- NEU -->
+    <div class="error-message" *ngIf="errors.email || (submitted && emailField.invalid)">
+      <div *ngIf="emailField.errors?.['required']">Email is required</div>
+      <div *ngFor="let err of errors.email">{{ err }}</div>
+    </div>
+
+    <!-- Password - mit (input) Event -->
+    <label>Password *</label>
+    <input type="password" 
+           [(ngModel)]="password" 
+           name="password" 
+           required 
+           #passwordField="ngModel"
+           (input)="onInputChange();onPasswordInput()" />  <!-- NEU -->
+    <div class="error-message" *ngIf="errors.password || (submitted && passwordField.invalid)">
+      <div *ngIf="passwordField.errors?.['required']">Password is required</div>
+      <div *ngFor="let err of errors.password">{{ err }}</div>
+    </div>
+
+   <small>
+     Please include at least:
+  <ul>
+    <li [class.valid]="passwordCriteria.hasSpecial">
+      <span *ngIf="passwordCriteria.hasSpecial">✅</span>
+      1 special character
+    </li>
+    <li [class.valid]="passwordCriteria.hasLowercase">
+      <span *ngIf="passwordCriteria.hasLowercase">✅</span>
+      1 lowercase letter
+    </li>
+    <li [class.valid]="passwordCriteria.hasUppercase">
+      <span *ngIf="passwordCriteria.hasUppercase">✅</span>
+      1 uppercase letter
+    </li>
+    <li [class.valid]="passwordCriteria.hasNumber">
+      <span *ngIf="passwordCriteria.hasNumber">✅</span>
+      1 number
+    </li>
+    <li [class.valid]="passwordCriteria.minLength">
+      <span *ngIf="passwordCriteria.minLength">✅</span>
+      Minimum 8 characters
+    </li>
+    <li [class.valid]="passwordCriteria.notEmail">
+      <span *ngIf="passwordCriteria.notEmail">✅</span>
+      Must not contain your email
+    </li>
+  </ul>
+</small>
+
+    <!-- Confirm Password - mit (input) Event -->
+    <label>Confirm Password *</label>
+    <input type="password" 
+           [(ngModel)]="confirmPassword" 
+           name="confirmPassword" 
+           required 
+           #confirmField="ngModel"
+           (input)="onInputChange()" />  <!-- NEU -->
+    <div class="error-message" *ngIf="errors.confirmPassword || (submitted && confirmField.invalid)">
+      <div *ngIf="confirmField.errors?.['required']">Confirm Password is required</div>
+      <div *ngFor="let err of errors.confirmPassword">{{ err }}</div>
+    </div>
+
+    <!-- Username - mit (input) Event -->
+    <label>Username *</label>
+    <input type="text" 
+           [(ngModel)]="username" 
+           name="username" 
+           required 
+           #usernameField="ngModel"
+           (input)="onInputChange()" /> 
+    <div class="error-message" *ngIf="errors.username || (submitted && usernameField.invalid)">
+      <div *ngIf="usernameField.errors?.['required']">Username is required</div>
+      <div *ngFor="let err of errors.username">{{ err }}</div>
+    </div>
+
+    <!-- Role - mit (change) Event für Select -->
+    <label>Role *</label>
+    <select [(ngModel)]="role" 
+            name="role" 
+            required 
+            #roleField="ngModel"
+            (change)="onInputChange()">  <!-- NEU: change statt input -->
+      <option value="" disabled>Select a role</option>
+      <option value="READER">Can only read recipes</option>
+      <option value="WRITER">Can read and create recipes</option>
+    </select>
+    <div class="error-message" *ngIf="errors.role || (submitted && roleField.invalid)">
+      <div *ngIf="roleField.errors?.['required']">Role is required</div>
+      <div *ngFor="let err of errors.role">{{ err }}</div>
+    </div>
+
+    <button type="submit" class="btn-submit">Register</button>
+    <p>Already have an account? <a href="/login">Login here</a></p>
+  </form>
+</div>
