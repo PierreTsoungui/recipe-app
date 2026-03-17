@@ -49,4 +49,5 @@ public class Recipe {
     private User user;
     @OneToMany(mappedBy = "recipe",orphanRemoval = true)
     private List<Rating> ratings;
+    private  boolean isPublic=false;
 }
