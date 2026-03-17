@@ -8,11 +8,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -44,14 +44,14 @@ public class JwtService {
             .signWith(secretKey, SignatureAlgorithm.HS256)
             .compact();
     }
-    public String generateLoginToken(String subject, String role) {
-        return generateToken(subject, "AUTH", expirationMs, role);
+    public String generateLoginToken(Long subject, String role) {
+        return generateToken(subject.toString(), "AUTH", expirationMs, role);
     }
     public String generateEmailToken(String subject) {
         return generateToken(subject, "EMAIL_VERIFICATION", expirationMs, null);
     }
 
-    public String validateToken(String token, String expectedType) {
+    public Claims validateToken(String token, String expectedType) {
 
         var claims = Jwts.parserBuilder()
                 .setSigningKey(secretKey)
@@ -68,6 +68,6 @@ public class JwtService {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Token expired");
         }
 
-        return claims.getSubject();
+        return claims;
     }
 }
