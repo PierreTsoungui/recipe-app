@@ -2,20 +2,22 @@ package com.pierre.backend.service;
 import org.springframework.stereotype.Service;
 
 import com.pierre.backend.config.JwtService;
-import com.pierre.backend.dto.LoginRequest;
-import com.pierre.backend.dto.RegisterRequest;
+import com.pierre.backend.dto.auth.LoginRequest;
+import com.pierre.backend.dto.auth.RegisterRequest;
 import com.pierre.backend.model.User;
 import com.pierre.backend.repository.UserRepository;
 
 import java.io.IOException;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 @Service
 public class AuthService {
 
     
     private final PasswordEncoder passwordEncoder;  
-    
+    private final Logger logger = LoggerFactory.getLogger(AuthService.class);
     private final UserRepository userRepository;
     private final JwtService jwtService;
     private final EmailService emailService;    
@@ -45,11 +47,12 @@ public class AuthService {
         String token = jwtService.generateEmailToken(request.getEmail());
 
         emailService.sendVerificationEmail(request.getEmail(), request.getUsername(), token);
+        logger.info("User " + request.getUsername() + " registered successfully with email " + request.getEmail());
     }
 
 
     public void verifyEmail(String token) {
-        String email = jwtService.validateToken(token,"EMAIL_VERIFICATION");
+        String email = jwtService.validateToken(token,"EMAIL_VERIFICATION").getSubject();
         User user = userRepository.findByEmail(email).orElseThrow(() -> new RuntimeException("Email verification failed"));
 
         if(user.isEnabled()) {
@@ -59,6 +62,7 @@ public class AuthService {
         user.setEnabled (true);
 
         userRepository.save(user);
+        logger.info("Email " + email + " verified successfully");
     }
 
     public String login(LoginRequest request) {
@@ -73,10 +77,14 @@ public class AuthService {
          if(!user.isEnabled()) {
             throw new RuntimeException("Email not verified");
         }
-       
-        return  jwtService.generateLoginToken(user.getUsername(), user.getRole());
-
+        logger.info("User " + user.getUsername() + " logged in successfully");
+    
+        String token = jwtService.generateLoginToken(user.getId(), user.getRole());
+        logger.info("Generated JWT token for user " + user.getUsername() + ": " + token);
+        return  token;
        
     }
+
+
 }
 
