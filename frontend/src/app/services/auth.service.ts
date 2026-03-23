@@ -23,4 +23,9 @@ export class AuthService {
       headers: { 'Content-Type': 'application/json' }
     }); 
   }
+
+
+  getCurrentUser(): Observable<any> {
+    return this.http.get('/api/auth/me', { withCredentials: true });
+  }
 }
