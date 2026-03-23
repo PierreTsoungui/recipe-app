@@ -3,20 +3,22 @@ import { FormBuilder, FormGroup, FormArray, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Recipe, Category, RecipeStep } from '../models/recipe.model';
-
+import { ActivatedRoute, Router,RouterModule  } from '@angular/router';  
+import { RecipeService } from '../services/recipe.service';
 @Component({
   selector: 'app-recipe-editor',
   standalone: true,
   templateUrl: './recipe-editor.html',
   styleUrls: ['./recipe-editor.css'],
-  imports: [CommonModule, ReactiveFormsModule]
+  imports: [CommonModule, ReactiveFormsModule,RouterModule ]
 })
 export class RecipeEditor implements OnInit {
   @ViewChild('imageInput') imageInput!: ElementRef;
   
   currentStep = 1;
   recipeForm!: FormGroup;
-  
+  isEditMode = false;
+  recipeId: string | null = null;
   steps: RecipeStep[] = [
     { stepNumber: 1, title: 'Recipe', completed: false },
     { stepNumber: 2, title: 'Preparation', completed: false },
@@ -35,11 +37,26 @@ export class RecipeEditor implements OnInit {
     { id: 'preparation', name: 'Preparation Methods', group: 'main', selected: false }
   ];
 
-  constructor(private fb: FormBuilder) {}
+  constructor(
+    private fb: FormBuilder,
+    private route: ActivatedRoute,        // <-- Neu
+    private router: Router,   
+    private recipeService: RecipeService
+
+  ) {}
 
   ngOnInit(): void {
     this.initializeForm();
     this.addIngredient();
+
+     this.recipeId = this.route.snapshot.paramMap.get('id');
+     this.isEditMode = !!this.recipeId;
+     
+    if (this.isEditMode) {
+      this.loadRecipeForEditing();
+    } else {
+      this.initializeCategories();
+    }
   }
 
   private initializeForm(): void {
@@ -187,4 +204,60 @@ export class RecipeEditor implements OnInit {
 hasSelectedCategories(): boolean {
   return this.categories.some(c => c.selected);
 }
+
+private loadRecipeForEditing(): void {
+    this.recipeService.getRecipeById(Number(this.recipeId!)).subscribe({
+      next: (recipe) => {
+        this.patchFormWithRecipe(recipe);
+      },
+      error: (err) => {
+        console.error('Error loading recipe:', err);
+        alert('Error loading recipe for editing');
+        this.router.navigate(['/recipes']);
+      }
+    });
+  }
+
+  private patchFormWithRecipe(recipe: Recipe): void {
+    // Basis-Informationen
+    this.recipeForm.patchValue({
+      name: recipe.name,
+      additionalInfo: recipe.additionalInfo,
+      portions: recipe.portions,
+      preparation: recipe.preparation,
+      image: recipe.image
+    });
+
+    // Zutaten löschen und neu befüllen
+    while (this.ingredients.length) {
+      this.ingredients.removeAt(0);
+    }
+    
+    recipe.ingredients.forEach(ingredient => {
+      this.ingredients.push(this.fb.group({
+        amount: [ingredient.amount],
+        unit: [ingredient.unit],
+        name: [ingredient.name]
+      }));
+    });
+
+    // Kategorien initialisieren und auswählen
+    this.initializeCategoriesWithSelection(recipe.categories);
+  }
+
+  private initializeCategoriesWithSelection(selectedCategories: Category[]): void {
+    const categoryControls = this.categories.map(category => {
+      const isSelected = selectedCategories.some(sc => sc.id === category.id);
+      return this.fb.control(isSelected);
+    });
+    this.recipeForm.setControl('categories', this.fb.array(categoryControls));
+  }
+  private initializeCategories(): void {
+    const categoryControls = this.categories.map(() => 
+      this.fb.control(false)
+    );
+    this.recipeForm.setControl('categories', this.fb.array(categoryControls));
+}
+
+
 }
