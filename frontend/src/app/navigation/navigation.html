@@ -1,0 +1,39 @@
+<nav class="navbar">
+  <div class="logo" (click)="goToHome()">MyRecipes</div>
+
+  <div *ngIf="isLoggedIn" class="search-box">
+    <input
+      type="text"
+      placeholder="Search recipes..."
+      [(ngModel)]="searchQuery"
+      (input)="searchRecipes()"
+    />
+  </div>
+
+  <div class="actions">
+    <!-- Writer/Bearbeiter: Create Button -->
+    <button *ngIf="isWriter" class="btn-create" (click)="goToCreate()">
+      + Create Recipe
+    </button>
+
+    <!-- Angemeldeter User: Profile & Logout -->
+    <div *ngIf="isLoggedIn" class="user-menu">
+      <button class="btn-profile" (click)="goToProfile()">
+        👤 {{ currentUser?.name || 'Profile' }}
+      </button>
+      <button class="btn-logout" (click)="logout()">
+        🚪 Logout
+      </button>
+    </div>
+
+    <!-- Nicht angemeldet: Login/Register Buttons -->
+    <div *ngIf="!isLoggedIn" class="auth-buttons">
+      <button class="btn-login" (click)="goToLogin()">
+        🔑 Login
+      </button>
+      <button class="btn-register" (click)="goToRegister()">
+        ✍️ Register
+      </button>
+    </div>
+  </div>
+</nav>
