@@ -1,0 +1,33 @@
+<div class="container">
+  <h2>Recipes</h2>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-spinner">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error" class="error-message">
+    {{ error }}
+  </div>
+
+  <!-- Recipes Grid -->
+  <div *ngIf="!loading && !error" class="recipes-grid">
+    <div
+      class="recipe-card"
+      *ngFor="let recipe of recipes"
+      (click)="goToRecipe(recipe.id)"
+    >
+      <img [src]="recipe.imageUrl || 'assets/default-recipe.jpg'" [alt]="recipe.title" />
+      <div class="content">
+        <h3>{{ recipe.title }}</h3>
+        <p>{{ recipe.duration }} min • {{ recipe.difficulty }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!loading && !error && recipes.length === 0" class="no-recipes">
+    No recipes found. Be the first to create one!
+  </div>
+</div>
