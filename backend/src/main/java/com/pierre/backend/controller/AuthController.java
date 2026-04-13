@@ -106,4 +106,19 @@ public class AuthController {
         Map.of("message", "If the account exists, a verification email has been sent.")
     );
   }
+  @PostMapping("/logout")
+  public ResponseEntity<Map<String, String>> logout( ) {
+    ResponseCookie cookie = ResponseCookie.from("authtoken", "")
+            .httpOnly(true)
+            .path("/")
+            .maxAge(0)
+            .sameSite("Strict")
+            .secure(false)
+            .build();
+
+    return ResponseEntity.ok()
+            .header(HttpHeaders.SET_COOKIE, cookie.toString())
+            .body(Map.of("message", "Logout successful"));
+  }
+
 }
