@@ -65,14 +65,16 @@ export class Register {
         },
         error: (err) => {
           if (err.error) {
-            this.errors = err.error;
-            console.log("Backend errors:", this.errors);
-             this.cdr.detectChanges(); 
-          } else {
-            this.generalError = err.error?.message || 'Etwas ist schiefgelaufen';
-              this.cdr.detectChanges(); 
+            if (err.error.message) {
+              this.generalError = err.error.message;
+            } else {
+              this.errors = err.error;
+            }
+            this.cdr.detectChanges(); 
+           
           }
-         
+            
+          
         }
       });
   }

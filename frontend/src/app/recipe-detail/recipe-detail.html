@@ -1,106 +1,105 @@
-
 <div class="recipe-detail-container">
   <!-- Loading State -->
   <div *ngIf="loading" class="loading">
-    Loading recipe...
+    <div class="spinner"></div>
+    <p>Loading recipe...</p>
   </div>
 
   <!-- Error State -->
-  <div *ngIf="error" class="error">
-    {{ error }}
+  <div *ngIf="error && !loading" class="error-message">
+    <span class="error-icon">⚠️</span>
+    <span class="error-text">{{ error }}</span>
+  </div>
+
+  <!-- Delete Error State -->
+  <div *ngIf="deleteError" class="delete-error-message">
+    <span class="error-text">{{ deleteError }}</span>
+    <button class="close-error" (click)="deleteError = null">×</button>
   </div>
 
   <!-- Recipe Content -->
   <div *ngIf="recipe && !loading" class="recipe-content">
-    <!-- Header with Actions -->
     <div class="recipe-header">
       <button class="back-btn" (click)="goBack()">← Back to Recipes</button>
-      
+
       <div class="owner-actions" *ngIf="isOwner">
         <button class="edit-btn" (click)="editRecipe()">✏️ Edit</button>
         <button class="delete-btn" (click)="deleteRecipe()">🗑️ Delete</button>
       </div>
     </div>
 
-    <!-- Recipe Image -->
-    <div class="recipe-image" *ngIf="recipe.image">
-      <img [src]="recipe.image" [alt]="recipe.name">
+    <!-- Recipe Image with Placeholder -->
+    <div class="recipe-image-section">
+      <div *ngIf="recipe.imageUrl; else imagePlaceholder" class="recipe-image">
+        <img [src]="recipe.imageUrl" [alt]="recipe.title">
+      </div>
+      <ng-template #imagePlaceholder>
+        <div class="recipe-placeholder">
+          <span class="placeholder-icon">🍽️</span>
+          <span class="placeholder-text">No image available</span>
+        </div>
+      </ng-template>
     </div>
 
-    <!-- Recipe Info -->
     <div class="recipe-info">
-      <h1>{{ recipe.name }}</h1>
-      
+      <h1>{{ recipe.title }}</h1>
+
       <div class="recipe-meta">
-        <span class="badge" *ngIf="recipe.additionalInfo">
-          {{ recipe.additionalInfo }}
+        <span class="badge" *ngIf="recipe.addInformation">
+           {{ recipe.addInformation }}
         </span>
-        <span class="badge">👥 {{ recipe.portions }} Servings</span>
+        <span class="badge">👥 {{ recipe.servings }} Servings</span>
+        <span class="badge difficulty-badge" [class]="'difficulty-' + (recipe.difficulty | lowercase)">
+           {{ recipe.difficulty }}
+        </span>
       </div>
 
-      <!-- Times -->
+      <!-- Time Cards -->
       <div class="times-grid">
-        <div class="time-card" *ngIf="recipe.preparation.workTime.hours > 0 || recipe.preparation.workTime.minutes > 0">
-          <span class="time-label">Preparation</span>
-          <span class="time-value">
-            {{ recipe.preparation.workTime.hours > 0 ? recipe.preparation.workTime.hours + 'h ' : '' }}
-            {{ recipe.preparation.workTime.minutes > 0 ? recipe.preparation.workTime.minutes + 'min' : '' }}
-          </span>
+        <div class="time-card" *ngIf="recipe.workTimeInMinutes && recipe.workTimeInMinutes > 0">
+          <span class="time-label"> Preparation</span>
+          <span class="time-value">{{ recipe.workTimeInMinutes | duration }}</span>
         </div>
-
-        <div class="time-card" *ngIf="recipe.preparation.cookTime.hours > 0 || recipe.preparation.cookTime.minutes > 0">
-          <span class="time-label">Cooking</span>
-          <span class="time-value">
-            {{ recipe.preparation.cookTime.hours > 0 ? recipe.preparation.cookTime.hours + 'h ' : '' }}
-            {{ recipe.preparation.cookTime.minutes > 0 ? recipe.preparation.cookTime.minutes + 'min' : '' }}
-          </span>
+        <div class="time-card" *ngIf="recipe.cookTimeInMinutes && recipe.cookTimeInMinutes > 0">
+          <span class="time-label"> Cooking</span>
+          <span class="time-value">{{ recipe.cookTimeInMinutes | duration }}</span>
         </div>
-
-        <div class="time-card" *ngIf="recipe.preparation.restTime.days || recipe.preparation.restTime.hours || recipe.preparation.restTime.minutes">
-          <span class="time-label">Resting</span>
-          <span class="time-value">
-            {{ recipe.preparation.restTime.days ? recipe.preparation.restTime.days + 'd ' : '' }}
-            {{ recipe.preparation.restTime.hours ? recipe.preparation.restTime.hours + 'h ' : '' }}
-            {{ recipe.preparation.restTime.minutes ? recipe.preparation.restTime.minutes + 'min' : '' }}
-          </span>
+        <div class="time-card" *ngIf="recipe.restTimeInMinutes && recipe.restTimeInMinutes > 0">
+          <span class="time-label"> Resting</span>
+          <span class="time-value">{{ recipe.restTimeInMinutes | duration }}</span>
         </div>
-
-        <div class="time-card" *ngIf="recipe.preparation.waitTime.hours > 0 || recipe.preparation.waitTime.minutes > 0">
-          <span class="time-label">Additional</span>
-          <span class="time-value">
-            {{ recipe.preparation.waitTime.hours > 0 ? recipe.preparation.waitTime.hours + 'h ' : '' }}
-            {{ recipe.preparation.waitTime.minutes > 0 ? recipe.preparation.waitTime.minutes + 'min' : '' }}
-          </span>
+        <div class="time-card" *ngIf="recipe.waitingTimeInMinutes && recipe.waitingTimeInMinutes > 0">
+          <span class="time-label"> Additional</span>
+          <span class="time-value">{{ recipe.waitingTimeInMinutes | duration }}</span>
         </div>
       </div>
 
-      <!-- Ingredients -->
+      <!-- Ingredients Section -->
       <div class="ingredients-section">
-        <h2>Ingredients</h2>
-        <ul class="ingredients-list">
-          <li *ngFor="let ingredient of recipe.ingredients">
-            <span class="amount">{{ ingredient.amount }}</span>
-            <span class="unit">{{ ingredient.unit }}</span>
-            <span class="name">{{ ingredient.name }}</span>
-          </li>
-        </ul>
+        <h2>🥗 Ingredients</h2>
+        <div class="ingredients-grid">
+          <div class="ingredient-item" *ngFor="let ingredient of recipe.ingredients">
+            <span class="ingredient-quantity">{{ ingredient.quantity }}</span>
+            <span class="ingredient-unit">{{ ingredient.unit }}</span>
+            <span class="ingredient-name">{{ ingredient.name }}</span>
+          </div>
+        </div>
       </div>
 
-      <!-- Instructions -->
+      <!-- Instructions Section -->
       <div class="instructions-section">
-        <h2>Instructions</h2>
-  
-  <div class="instructions-list">
-    <div *ngFor="let step of recipe.preparation.instructionSteps" 
-         class="instruction-item">
-      <span class="step-number">{{ step.stepNumber }}</span>
-      <span class="step-description">{{ step.description }}</span>
-    </div>
-  </div>
-</div>
-      <!-- Categories -->
+        <h2>📝 Instructions</h2>
+        <div class="instructions-list">
+          <div *ngFor="let step of recipe.instructions; let i = index" class="instruction-item">
+            <div class="step-number">{{ step.stepNumber || i + 1 }}</div>
+            <div class="step-description">{{ step.text }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Categories Section -->
       <div class="categories-section" *ngIf="recipe.categories && recipe.categories.length > 0">
-        <h2>Categories</h2>
+        <h2>🏷️ Categories</h2>
         <div class="categories-list">
           <span class="category-tag" *ngFor="let category of recipe.categories">
             {{ category.name }}

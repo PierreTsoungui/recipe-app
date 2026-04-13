@@ -17,7 +17,7 @@ export class Login {
   generalError: string = '';
   submitted : boolean = false;
   constructor(
-    private authService: AuthService, 
+    private authService: AuthService,
     private router: Router,
     private cd :ChangeDetectorRef
   ) {}
@@ -31,18 +31,17 @@ export class Login {
     }
     this.authService.login(this.username, this.password).subscribe({
       next: (res) => {
-        this.router.navigate(['/']);
+        this.router.navigate(['/home']);
       },
       error: (err) => {
-       console.log(err.error.message);
-        this.generalError = err.error?.message || 'Login fehlgeschlagen';
+       console.log(err.message);
+        this.generalError  = err.error?.message || err.message || 'Login fehlgeschlagen';
          this.submitted= false;
          this.cd.detectChanges()
       }
     });
   }
    onInputChange() {
-   
     this.generalError = '';
   }
 }

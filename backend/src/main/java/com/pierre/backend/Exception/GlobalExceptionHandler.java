@@ -25,8 +25,8 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(errors);
     }
      @ExceptionHandler(RuntimeException.class)
-    public ResponseEntity<Map<String,String>> handleRuntimeException(RuntimeException ex) {
-        Map<String,String> error = Map.of("message", ex.getMessage());
+    public ResponseEntity<Map<String,Object>> handleRuntimeException(RuntimeException ex) {
+        Map<String,Object> error = Map.of( "success", false,"message", ex.getMessage());
         return ResponseEntity.badRequest().body(error);
     }
 

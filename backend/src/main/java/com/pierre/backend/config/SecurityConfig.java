@@ -48,7 +48,7 @@ public class SecurityConfig {
 
         return http.build();
     }
-    @Bean
+   /*  @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(List.of("http://localhost:4200")); // Angular Frontend
@@ -60,5 +60,5 @@ public class SecurityConfig {
         source.registerCorsConfiguration("/**", configuration);
 
         return source;
-    }
+    }*/
 }

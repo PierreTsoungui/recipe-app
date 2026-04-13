@@ -16,12 +16,40 @@
     <div
       class="recipe-card"
       *ngFor="let recipe of recipes"
-      (click)="goToRecipe(recipe.id)"
+      (click)="goToRecipeDetail(recipe.id)"
     >
-      <img [src]="recipe.imageUrl || 'assets/default-recipe.jpg'" [alt]="recipe.title" />
+      <img
+        *ngIf="recipe.imageUrl"
+        [src]="recipe.imageUrl"
+        [alt]="recipe.title"
+        class="recipe-image"
+      />
+      <div class="recipe-placeholder" *ngIf="!recipe.imageUrl">
+        <span class="placeholder-icon">🍽️</span>
+      </div>
+
       <div class="content">
         <h3>{{ recipe.title }}</h3>
-        <p>{{ recipe.duration }} min • {{ recipe.difficulty }}</p>
+        <p class="recipe-meta">
+          <span class="duration">{{ recipe.cookTimeInMinutes | duration }}</span>
+          <span class="separator">•</span>
+          <span class="difficulty" [class]="'difficulty-' + (recipe.difficulty | lowercase)">
+            {{ recipe.difficulty }}
+          </span>
+        </p>
+
+        <div class="action-buttons">
+          <button class="view-btn" (click)="goToRecipeDetail(recipe.id)">
+            View
+          </button>
+          <button
+            *ngIf="isOwner(recipe)"
+            class="edit-btn"
+            (click)="goToEditRecipe(recipe.id)"
+          >
+            Edit
+          </button>
+        </div>
       </div>
     </div>
   </div>

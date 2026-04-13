@@ -13,6 +13,9 @@ import jakarta.persistence.ManyToOne;
 @Table(name = "ingredients")
 @Getter
 @Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class Ingredient {
 
     @Id
@@ -25,7 +28,7 @@ public class Ingredient {
     private Double quantity;
 
     private String unit;
-    @ManyToOne
-    @JoinColumn(name = "recipe_id", nullable = false)
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "recipe_id" ,nullable = false)
     private Recipe recipe;
 }

@@ -41,7 +41,7 @@ public class EmailService {
             helper.setFrom("noreply@recippapp.com");
             helper.setTo(to);
             helper.setSubject(subject);
-            helper.setText(htmlContent, true); // true = HTML
+            helper.setText(htmlContent, true);
             mailSender.send(message);
             logger.info("Sent email to: " + to);
         } catch (MessagingException e) {
@@ -51,7 +51,7 @@ public class EmailService {
 
     // -------------------- Verifizierungs-Email --------------------
     public void sendVerificationEmail(String to, String username, String verificationToken) throws IOException {
-        String verificationUrl = "http://localhost:3000/verify-email/" + verificationToken;
+        String verificationUrl = "http://localhost:4200/verify-email/" + verificationToken;
         String htmlContent = loadTemplate(
                 "verification-email.html",
                 Map.of(
@@ -63,7 +63,7 @@ public class EmailService {
     }
 
     public void sendPasswordResetEmail(String to, String username, String resetToken) throws IOException {
-        String resetUrl = "http://localhost:3000/reset-password/" + resetToken;
+        String resetUrl = "http://localhost:4200/reset-password/" + resetToken;
         String htmlContent = loadTemplate(
                 "password-reset-email.html",
                 Map.of(

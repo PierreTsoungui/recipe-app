@@ -1,32 +1,55 @@
 <div class="email-card">
-  <h2>You're almost there!</h2>
-
-  <p>We've sent a verification email to:</p>
-  <p><strong>{{ email }}</strong></p>
-
-  <p>Please check your inbox and click the link to activate your account.</p>
-
-  <div class="separator">
-    <span>no email?</span>
+  <!-- Verifizierung läuft -->
+  <div *ngIf="isVerifying">
+    <h2>Verifying your email...</h2>
+    <p>Please wait a moment.</p>
   </div>
 
-  <p>
-    Didn't receive the verification email?
-    <button (click)="resendEmail()" [disabled]="isResending">
-      {{ isResending ? 'Sending...' : 'Send it again' }}
-    </button>
-  </p>
-
-  <!-- Feedback Meldungen mit verbesserten Klassen -->
-  <div *ngIf="message" class="message message-success">
-    {{ message }}
-  </div>
-  
-  <div *ngIf="error" class="message message-error">
-    {{ error }}
+  <!-- Verifizierung erfolgreich -->
+  <div *ngIf="verified">
+    <h2>Email verified successfully</h2>
+    <p>{{ message }}</p>
+    <p>You will be redirected to login shortly.</p>
   </div>
 
-  <div class="login-link">
-    <a routerLink="/login">Return to Login</a>
+  <!-- Hauptinhalt - NUR wenn NICHT verifiziert wird und NICHT bereits verifiziert -->
+  <div *ngIf="!isVerifying && !verified">
+    <h2>You're almost there!</h2>
+
+    <p>We've sent a verification email to:</p>
+    <p><strong>{{ email }}</strong></p>
+
+    <p>Please check your inbox and click the link to activate your account.</p>
+
+    <!-- Verifizierungsfehler anzeigen (z.B. Token abgelaufen) -->
+    <div *ngIf="verificationError" class="message message-error">
+      {{ verificationError }}
+      <button (click)="resetVerificationError()" class="retry-btn">Try again</button>
+    </div>
+
+    <div class="separator" *ngIf="!verificationError">
+      <span>no email?</span>
+    </div>
+
+    <p *ngIf="!verificationError">
+      Didn't receive the verification email?
+      <button (click)="resendEmail()" [disabled]="isResending">
+        {{ isResending ? 'Sending...' : 'Send it again' }}
+      </button>
+    </p>
+
+    <!-- Success Message - verschwindet automatisch -->
+    <div *ngIf="successMessage" class="message message-success">
+      {{ successMessage }}
+    </div>
+
+    <!-- Resend Error Message -->
+    <div *ngIf="errorMessage" class="message message-error">
+      {{ errorMessage }}
+    </div>
+
+    <div class="login-link">
+      <a routerLink="/login">Return to Login</a>
+    </div>
   </div>
 </div>

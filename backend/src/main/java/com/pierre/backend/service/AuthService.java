@@ -2,12 +2,14 @@ package com.pierre.backend.service;
 import org.springframework.stereotype.Service;
 
 import com.pierre.backend.config.JwtService;
+import com.pierre.backend.dto.UserDto;
 import com.pierre.backend.dto.auth.LoginRequest;
 import com.pierre.backend.dto.auth.RegisterRequest;
 import com.pierre.backend.model.User;
 import com.pierre.backend.repository.UserRepository;
 
 import java.io.IOException;
+import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -65,26 +67,54 @@ public class AuthService {
         logger.info("Email " + email + " verified successfully");
     }
 
-    public String login(LoginRequest request) {
-        if(request.getUsername()==null || request.getPassword()==null) {
+    public UserDto login(LoginRequest request) {
+        if (request.getUsername() == null || request.getPassword() == null) {
             throw new RuntimeException("Username and password must be provided");
         }
-         User user = userRepository.findByUsername(request.getUsername())
+
+        User user = userRepository.findByUsername(request.getUsername())
                 .orElseThrow(() -> new RuntimeException("Invalid username or password"));
-        if(!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+
+        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             throw new RuntimeException("Invalid username or password");
         }
-         if(!user.isEnabled()) {
+
+        if (!user.isEnabled()) {
             throw new RuntimeException("Email not verified");
         }
+
         logger.info("User " + user.getUsername() + " logged in successfully");
-    
-        String token = jwtService.generateLoginToken(user.getId(), user.getRole());
-        logger.info("Generated JWT token for user " + user.getUsername() + ": " + token);
-        return  token;
-       
+
+        return convertToDto(user);
+    }
+    public UserDto getUser(Long id) {
+       User user = userRepository.findById(id)
+        .orElseThrow(() -> new RuntimeException("User not found"));
+       logger.info("User  geladen " + user.getUsername());
+       return convertToDto(user);
+    }
+   public  UserDto convertToDto(User user) {
+        return UserDto.builder()
+                .id(user.getId())
+                .username(user.getUsername())
+                .role(user.getRole())
+                .build();
     }
 
+    public void resendVerificationToken(String email) throws IOException {
+        Optional<User> userOp = userRepository.findByEmail(email);
+            
+        if(userOp.isPresent()){
+            User user= userOp.get();
+         if (user.isEnabled()) {
+            throw new RuntimeException("Account is already verified");
+        }
 
+         String token = jwtService.generateEmailToken(email);
+            emailService.sendVerificationEmail(email, user.getUsername(), token);
+            logger.info("Verification email resent to {}", email);
+        }
+    }
+   
 }
 

@@ -1,93 +1,74 @@
-import { Component, OnInit } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { RecipeService } from '../services/recipe.service';
 import { AuthService } from '../services/auth.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Recipe } from '../models/recipe.model';
+import { DurationPipe } from '../pipes/duration.pipe';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule,FormsModule],
+  imports: [CommonModule, FormsModule, DurationPipe],
   templateUrl: './home.html',
   styleUrls: ['./home.css']
 })
 export class Home implements OnInit {
- recipes: any[] = [];
-  searchQuery: string = '';
-  isWriter: boolean = false;
-  loading: boolean = false;
+  private recipeService = inject(RecipeService);
+  private router = inject(Router);
+  private authService = inject(AuthService);
+  private cdr = inject(ChangeDetectorRef);
+
+  recipes: Recipe[] = [];
+  loading: boolean = true;
   error: string | null = null;
-  isLoggedIn:boolean= false;
+  currentUserId: number | null = null;
 
-constructor(
-  private recipeService: RecipeService,
-  private authService: AuthService,
-  private router: Router
-) {}
+  ngOnInit() {
+    this.loadRecipes();
+    this.getCurrentUser();
+  }
 
-ngOnInit() {
-  this.loadUser();
-  this.loadRecipes();
-}
+  private getCurrentUser(): void {
+    this.authService.user$.subscribe(user => {
+      this.currentUserId = user?.id || null;
+    });
+  }
 
-loadUser() {
-  this.authService.getCurrentUser().subscribe({
-    next: (user) => {
-      this.isLoggedIn = true;
-      this.isWriter = user.role === 'WRITER';
-    },
-    error: () => {
-      this.isLoggedIn = false;
-      this.isWriter = false;
-    }
-  });
-}
+  loadRecipes(): void {
+    console.log('1. loadRecipes gestartet, loading =', this.loading);
 
-  loadRecipes() {
-    this.loading = true;
-    this.error = null;
     this.recipeService.getAllRecipes().subscribe({
       next: (data) => {
+        console.log('2. next() wurde ausgeführt');
         this.recipes = data;
         this.loading = false;
+        this.cdr.detectChanges();
+        console.log('3. loading =', this.loading);
       },
       error: (err) => {
+        console.log('2. error() wurde ausgeführt');
         this.error = 'Failed to load recipes. Please try again later.';
         this.loading = false;
-        console.error('Error loading recipes:', err);
+        this.cdr.detectChanges();
+        console.log('3. loading =', this.loading);
+      },
+      complete: () => {
+        console.log('4. complete() wurde ausgeführt');
       }
     });
   }
 
-  searchRecipes() {
-    if (!this.searchQuery.trim()) {
-      this.loadRecipes();
-      return;
-    }
-    
-    this.loading = true;
-    this.error = null;
-    this.recipeService.searchRecipes(this.searchQuery).subscribe({
-      next: (data) => {
-        this.recipes = data;
-        this.loading = false;
-      },
-      error: (err) => {
-        this.error = 'Search failed. Please try again later.';
-        this.loading = false;
-        console.error('Error searching recipes:', err);
-      }
-    });
+  isOwner(recipe: Recipe): boolean {
+    return !!(this.currentUserId && recipe.userId === this.currentUserId);
   }
-  //  Navigation zur Detailseite
-  goToRecipe(id: number) {
+
+  goToRecipeDetail(id: number): void {
     this.router.navigate(['/recipes', id]);
   }
 
-  //  Navigation Create Page
-  goToCreate() {
-    this.router.navigate(['/recipes/create']);
+  goToEditRecipe(id: number): void {
+    this.router.navigate(['/recipe/edit', id]);
   }
 }

@@ -1,7 +1,6 @@
 package com.pierre.backend.config;
 
 import java.security.Key;
-import java.util.Base64.Decoder;
 import java.util.Date;
 
 import org.springframework.beans.factory.annotation.Value;

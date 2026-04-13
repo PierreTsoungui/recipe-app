@@ -12,4 +12,5 @@ public class IngredientsDTO {
     private String name;
     private Double quantity;
     private String unit;
+
 }

@@ -11,10 +11,10 @@ public class Rating {
     private Long id;
     @Column(nullable = false)
     private int ratingValue; // 1 to 5
-    @ManyToOne
-    @JoinColumn(name = "user_id", nullable = false)
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "user_id",nullable = false)
     private User user; 
-    @ManyToOne
-    @JoinColumn(name = "recipe_id", nullable = false)
-    private Recipe recipe; 
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "recipe_id")
+    private Recipe recipe;
 }

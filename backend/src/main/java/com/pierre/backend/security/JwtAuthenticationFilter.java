@@ -29,8 +29,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
-        String path = request.getServletPath();
-        if (path.equals("/api/auth/login") || path.equals("/api/auth/register") || path.startsWith("/api/auth/verify-email")) {
+        String path = request.getRequestURI();
+        if (path.equals("/api/auth/login")
+                || path.equals("/api/auth/register")
+                || path.startsWith("/api/auth/verify-email")
+                || path.equals("/api/auth/resend-verification-email")) {
             filterChain.doFilter(request, response);
             return;
         }

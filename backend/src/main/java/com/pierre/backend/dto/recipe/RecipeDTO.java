@@ -1,6 +1,7 @@
 package com.pierre.backend.dto.recipe;
 
 import java.util.List;
+
 import lombok.*;
 @Getter
 @Setter
@@ -11,7 +12,6 @@ public class RecipeDTO {
 
     private Long id;
     private String title;
-    private String description;
     private String category;
     private String imageUrl;
     private boolean isPublic;
@@ -24,4 +24,13 @@ public class RecipeDTO {
     // Optional: Ersteller
     private Long userId;
     private String username;
+
+    private int  workTimeInMinutes;
+    private int cookTimeInMinutes;
+    private int  waitingTimeInMinutes;
+    private int  restTimeInMinutes;
+    private String addInformation;
+    
+    private int servings;
+    private String difficulty;
 }
