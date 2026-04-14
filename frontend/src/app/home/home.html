@@ -1,0 +1,61 @@
+<div class="container">
+  <h2>Recipes</h2>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-spinner">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error" class="error-message">
+    {{ error }}
+  </div>
+
+  <!-- Recipes Grid -->
+  <div *ngIf="!loading && !error" class="recipes-grid">
+    <div
+      class="recipe-card"
+      *ngFor="let recipe of recipes"
+      (click)="goToRecipeDetail(recipe.id)"
+    >
+      <img
+        *ngIf="recipe.imageUrl"
+        [src]="recipe.imageUrl"
+        [alt]="recipe.title"
+        class="recipe-image"
+      />
+      <div class="recipe-placeholder" *ngIf="!recipe.imageUrl">
+        <span class="placeholder-icon">🍽️</span>
+      </div>
+
+      <div class="content">
+        <h3>{{ recipe.title }}</h3>
+        <p class="recipe-meta">
+          <span class="duration">{{ recipe.cookTimeInMinutes | duration }}</span>
+          <span class="separator">•</span>
+          <span class="difficulty" [class]="'difficulty-' + (recipe.difficulty | lowercase)">
+            {{ recipe.difficulty }}
+          </span>
+        </p>
+
+        <div class="action-buttons">
+          <button class="view-btn" (click)="goToRecipeDetail(recipe.id)">
+            View
+          </button>
+          <button
+            *ngIf="isOwner(recipe)"
+            class="edit-btn"
+            (click)="goToEditRecipe(recipe.id)"
+          >
+            Edit
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!loading && !error && recipes.length === 0" class="no-recipes">
+    No recipes found. Be the first to create one!
+  </div>
+</div>

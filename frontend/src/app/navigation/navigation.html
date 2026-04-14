@@ -1,0 +1,29 @@
+<nav class="navbar">
+  <div class="logo" (click)="goToHome()">MyRecipes</div>
+
+  <div *ngIf="(authService.isLoggedIn$ | async)" class="search-box">
+    <input
+      type="text"
+      placeholder="Search recipes..."
+      [(ngModel)]="searchQuery"
+      (input)="searchRecipes()"
+    />
+  </div>
+
+  <div class="actions">
+    <!-- Writer/Bearbeiter: Create Button -->
+    <button *ngIf="(authService.isWriter$ | async)" class="btn-create" (click)="goToCreate()">
+      + Create Recipe
+    </button>
+
+    <!-- Angemeldeter User: Profile & Logout -->
+    <div *ngIf="(authService.isLoggedIn$ | async)" class="user-menu">
+      <button class="btn-profile" (click)="goToProfile()">
+        👤 {{ (authService.user$ | async)?.username || 'Profile' }}
+      </button>
+      <button class="btn-logout" (click)="logout()">
+        🚪 Logout
+      </button>
+    </div>
+  </div>
+</nav>

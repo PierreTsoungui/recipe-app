@@ -1,0 +1,441 @@
+<div class="recipe-editor">
+  <h1>{{ isEditMode ? '✏️ Edit Recipe' : '📝 Create New Recipe'  }}</h1>
+
+  <!-- Message Area -->
+  <div class="message-area" *ngIf="messages && messages.length > 0">
+    <div class="message-box" [ngClass]="messageType">
+      <span class="message-icon"></span>
+      <div class="message-text">
+        <ul *ngIf="messages.length > 1; else oneMessage" class="message-list">
+          <li *ngFor="let msg of messages">{{ msg }}</li>
+        </ul>
+        <ng-template #oneMessage>
+          <span>{{ messages[0] }}</span>
+        </ng-template>
+      </div>
+      <button type="button" class="message-close" (click)="clearMessage()">×</button>
+    </div>
+  </div>
+
+  <!-- Stepper -->
+  <div class="stepper">
+    <div *ngFor="let step of steps"
+         class="step"
+         [class.active]="currentStep === step.stepNumber"
+         [class.completed]="step.completed">
+      <span class="step-number">{{ step.stepNumber }}</span>
+      <span class="step-title">{{ step.title }}</span>
+    </div>
+  </div>
+
+  <!-- Step 1: Basic Information -->
+  <div *ngIf="currentStep === 1" class="step-content" [formGroup]="recipeForm">
+    <h2>Basic Information</h2>
+
+    <!-- Title -->
+    <div class="form-group" id="title-group">
+      <label for="title">Recipe Name *</label>
+      <input id="title"
+             type="text"
+             formControlName="title"
+             placeholder="Recipe name"
+             [class.is-invalid]="(recipeForm.get('title')?.invalid && recipeForm.get('title')?.touched) || recipeForm.get('title')?.hasError('serverError')"
+             (input)="onFieldChange('title')">
+      <small *ngIf="recipeForm.get('title')?.hasError('required') && recipeForm.get('title')?.touched" class="error-hint">
+        Recipe name is required
+      </small>
+      <small *ngIf="recipeForm.get('title')?.hasError('serverError')" class="error-hint server-error">
+        {{ recipeForm.get('title')?.getError('serverError') }}
+      </small>
+    </div>
+
+    <!-- Difficulty -->
+    <div class="form-group" id="difficulty-group">
+      <label for="difficulty">Difficulty Level *</label>
+      <select id="difficulty"
+              formControlName="difficulty"
+              [class.is-invalid]="(recipeForm.get('difficulty')?.invalid && recipeForm.get('difficulty')?.touched) || recipeForm.get('difficulty')?.hasError('serverError')"
+              (change)="onFieldChange('difficulty')">
+        <option value="">Select difficulty</option>
+        <option value="EASY">Easy</option>
+        <option value="MEDIUM">Medium</option>
+        <option value="HARD">Hard</option>
+      </select>
+      <small *ngIf="recipeForm.get('difficulty')?.hasError('required') && recipeForm.get('difficulty')?.touched" class="error-hint">
+        Please select a difficulty level
+      </small>
+      <small *ngIf="recipeForm.get('difficulty')?.hasError('serverError')" class="error-hint server-error">
+        {{ recipeForm.get('difficulty')?.getError('serverError') }}
+      </small>
+    </div>
+
+    <!-- Privacy -->
+    <div class="privacy-toggle">
+      <label>Recipe Privacy *</label>
+      <div class="privacy-options">
+        <div class="privacy-option" [class.selected]="recipeForm.get('isPublic')?.value === true">
+          <label>
+            <input type="radio" formControlName="isPublic" [value]="true">
+            <div class="privacy-label">
+              <span class="privacy-title">Public Recipe</span>
+              <span class="privacy-description">Visible to everyone.</span>
+            </div>
+          </label>
+        </div>
+        <div class="privacy-option" [class.selected]="recipeForm.get('isPublic')?.value === false">
+          <label>
+            <input type="radio" formControlName="isPublic" [value]="false">
+            <div class="privacy-label">
+              <span class="privacy-title">Private Recipe</span>
+              <span class="privacy-description">Only visible to you.</span>
+            </div>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Additional Info -->
+    <div class="form-group">
+      <label for="addInformation">Additional Information</label>
+      <input id="addInformation"
+             type="text"
+             formControlName="addInformation"
+             placeholder="e.g. 'simple and vegetarian'">
+    </div>
+
+    <!-- Servings -->
+    <div class="form-group" id="portion-group">
+      <label for="portion">Servings *</label>
+      <input id="portion"
+             type="number"
+             formControlName="portion"
+             min="1"
+             [class.is-invalid]="(recipeForm.get('portion')?.invalid && recipeForm.get('portion')?.touched) || recipeForm.get('portion')?.hasError('serverError')"
+             (input)="onFieldChange('portion')">
+      <small *ngIf="recipeForm.get('portion')?.hasError('min') && recipeForm.get('portion')?.touched" class="error-hint">
+        Please specify at least 1 serving
+      </small>
+      <small *ngIf="recipeForm.get('portion')?.hasError('serverError')" class="error-hint server-error">
+        {{ recipeForm.get('portion')?.getError('serverError') }}
+      </small>
+    </div>
+
+    <!-- Ingredients -->
+    <div class="ingredients-section"
+         id="ingredients-section"
+         [class.has-error]="recipeForm.get('ingredients')?.hasError('serverError')">
+      <h3>Ingredients and Quantities *</h3>
+
+      <table class="ingredients-table">
+        <thead>
+        <tr>
+          <th></th>
+          <th>Amount</th>
+          <th>Unit</th>
+          <th>Ingredient Name</th>
+          <th></th>
+        </tr>
+        </thead>
+        <tbody formArrayName="ingredients">
+        <tr *ngFor="let ingredient of ingredients.controls; let i = index"
+            [formGroupName]="i"
+            class="ingredient-row">
+          <td class="ingredient-icon"></td>
+          <td>
+            <input type="number"
+                   formControlName="amount"
+                   placeholder="Amount"
+                   step="any">
+          </td>
+          <td>
+            <select formControlName="unit">
+              <option value="">- select -</option>
+              <option value="g">g</option>
+              <option value="kg">kg</option>
+              <option value="ml">ml</option>
+              <option value="l">l</option>
+              <option value="tbsp">tbsp</option>
+              <option value="tsp">tsp</option>
+              <option value="cup">cup</option>
+              <option value="piece">piece(s)</option>
+            </select>
+          </td>
+          <td>
+            <input type="text"
+                   formControlName="name"
+                   placeholder="Ingredient name"
+                   [class.is-invalid]="ingredient.get('name')?.invalid && ingredient.get('name')?.touched">
+          </td>
+          <td>
+            <button type="button"
+                    *ngIf="ingredients.length > 1"
+                    (click)="removeIngredient(i)"
+                    class="btn-remove">x</button>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+
+      <button type="button" (click)="addIngredient()" class="btn-add">
+        + Add more ingredients
+      </button>
+
+      <small *ngIf="ingredients.length === 0" class="error-hint">
+        At least one ingredient is required
+      </small>
+      <small *ngIf="recipeForm.get('ingredients')?.hasError('serverError')" class="error-hint server-error">
+        {{ recipeForm.get('ingredients')?.getError('serverError') }}
+      </small>
+    </div>
+  </div>
+
+  <!-- Step 2: Preparation -->
+  <div *ngIf="currentStep === 2" class="step-content" [formGroup]="recipeForm">
+    <h2>Preparation Details</h2>
+
+    <div formGroupName="preparation">
+      <!-- Time Inputs -->
+      <div class="time-inputs">
+        <!-- Work Time -->
+        <div class="time-group" formGroupName="workTime">
+          <label>Preparation Time</label>
+          <div class="time-fields">
+            <input type="number" formControlName="hours" min="0" placeholder="0"> <span>hrs</span>
+            <input type="number" formControlName="minutes" min="0" max="59" placeholder="0"> <span>min</span>
+          </div>
+        </div>
+
+        <!-- Cook Time -->
+        <div class="time-group"
+             id="cookTime-group"
+             formGroupName="cookTime"
+             [class.has-error]="recipeForm.get('preparation.cookTime')?.hasError('serverError')">
+          <label>Cooking/Baking Time *</label>
+          <div class="time-fields">
+            <input type="number" formControlName="hours" min="0" placeholder="0"> <span>hrs</span>
+            <input type="number" formControlName="minutes" min="0" max="59" placeholder="0"> <span>min</span>
+          </div>
+          <small *ngIf="recipeForm.get('preparation.cookTime')?.hasError('serverError')" class="error-hint server-error">
+            {{ recipeForm.get('preparation.cookTime')?.getError('serverError') }}
+          </small>
+        </div>
+
+        <!-- Rest Time -->
+        <div class="time-group" formGroupName="restTime">
+          <label>Resting Time</label>
+          <div class="time-fields">
+            <input type="number" formControlName="days" min="0" placeholder="0"> <span>days</span>
+            <input type="number" formControlName="hours" min="0" placeholder="0"> <span>hrs</span>
+            <input type="number" formControlName="minutes" min="0" max="59" placeholder="0"> <span>min</span>
+          </div>
+        </div>
+
+        <!-- Wait Time -->
+        <div class="time-group" formGroupName="waitTime">
+          <label>Additional Waiting Time</label>
+          <div class="time-fields">
+            <input type="number" formControlName="hours" min="0" placeholder="0"> <span>hrs</span>
+            <input type="number" formControlName="minutes" min="0" max="59" placeholder="0"> <span>min</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Instructions -->
+      <div formArrayName="instructions"
+           class="form-group"
+           id="instructions-section"
+           [class.has-error]="recipeForm.get('preparation.instructions')?.hasError('serverError')">
+        <label>Preparation Steps *</label>
+
+        <div *ngFor="let step of instructions.controls; let i = index"
+             [formGroupName]="i"
+             class="instruction-step">
+          <label>Step {{ i + 1 }}</label>
+          <textarea formControlName="text"
+                    rows="4"
+                    placeholder="Describe what to do..."
+                    [class.is-invalid]="step.get('text')?.invalid && step.get('text')?.touched"></textarea>
+          <button type="button"
+                  (click)="removeInstructionStep(i)"
+                  class="btn-remove-step"
+                  *ngIf="instructions.length > 1">
+            Remove Step
+          </button>
+        </div>
+
+        <button type="button" (click)="addInstructionStep()" class="btn-add-step">
+          + Add Step
+        </button>
+
+        <small *ngIf="instructions.length === 0" class="error-hint">
+          Please add at least one preparation step
+        </small>
+        <small *ngIf="recipeForm.get('preparation.instructions')?.hasError('serverError')" class="error-hint server-error">
+          {{ recipeForm.get('preparation.instructions')?.getError('serverError') }}
+        </small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 3: Categories -->
+  <div *ngIf="currentStep === 3" class="step-content">
+    <h2>Categories</h2>
+
+    <div *ngIf="!hasSelectedCategories()" class="no-categories">
+      You haven't selected a category yet.
+    </div>
+
+    <div class="categories-grid">
+      <div *ngFor="let category of categories; let i = index" class="category-item">
+        <label>
+          <input type="radio"
+                 name="selectedCategory"
+                 [checked]="category.selected"
+                 (change)="selectCategory(i)">
+          {{ category.name }}
+        </label>
+      </div>
+    </div>
+
+    <div class="form-group" *ngIf="hasSelectedCategories()">
+      <small>Selected category: {{ getSelectedCategoryName() }}</small>
+    </div>
+  </div>
+
+  <!-- Step 4: Recipe Image -->
+  <div *ngIf="currentStep === 4" class="step-content" [formGroup]="recipeForm">
+    <h2>Recipe Image</h2>
+
+    <div class="image-upload">
+      <div class="drop-zone"
+           (dragover)="$event.preventDefault()"
+           (drop)="onDrop($event)"
+           (click)="triggerFileInput()">
+        <p>Drag & drop recipe image here</p>
+        <span>or</span>
+        <input type="file"
+               #imageInput
+               accept=".jpg,.jpeg"
+               (change)="onFileSelected($event)"
+               hidden>
+        <button type="button" (click)="triggerFileInput()" class="btn-select">
+          Select image
+        </button>
+      </div>
+
+      <div *ngIf="recipeForm.get('imageUrl')?.value" class="image-preview">
+        <img [src]="recipeForm.get('imageUrl')?.value" alt="Preview">
+        <button type="button" (click)="removeImage()" class="btn-remove-image">
+          Remove Image
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 5: Preview -->
+  <div *ngIf="currentStep === 5" class="step-content">
+    <h2>Almost there!</h2>
+
+    <!-- Validation Errors -->
+    <div *ngIf="!recipeForm.valid" class="validation-errors">
+      <p>Your recipe is not complete.</p>
+      <ul class="error-list">
+        <li *ngIf="recipeForm.get('title')?.invalid">Recipe name required</li>
+        <li *ngIf="recipeForm.get('difficulty')?.invalid">Difficulty level required</li>
+        <li *ngIf="ingredients.length === 0 || !hasValidIngredients()">At least one ingredient required</li>
+        <li *ngIf="instructions.length === 0">Preparation steps required</li>
+        <li *ngIf="recipeForm.get('portion')?.invalid">Servings required</li>
+        <li *ngIf="hasInvalidCookTime()">Cooking time required</li>
+        <li *ngIf="!hasSelectedCategories()">Category required</li>
+      </ul>
+    </div>
+
+    <!-- Preview -->
+    <div *ngIf="recipeForm.valid" class="preview">
+      <h3>Recipe Preview</h3>
+
+      <div class="preview-card">
+        <h4>{{ recipeForm.get('title')?.value }}</h4>
+
+        <div class="difficulty-badge"
+             [ngClass]="{
+               'difficulty-easy': recipeForm.get('difficulty')?.value === 'EASY',
+               'difficulty-medium': recipeForm.get('difficulty')?.value === 'MEDIUM',
+               'difficulty-hard': recipeForm.get('difficulty')?.value === 'HARD'
+             }">
+          <span *ngIf="recipeForm.get('difficulty')?.value === 'EASY'">Easy</span>
+          <span *ngIf="recipeForm.get('difficulty')?.value === 'MEDIUM'">Medium</span>
+          <span *ngIf="recipeForm.get('difficulty')?.value === 'HARD'">Hard</span>
+        </div>
+
+        <div class="preview-privacy">
+          <span [class]="recipeForm.get('isPublic')?.value ? 'public-badge' : 'private-badge'">
+            {{ recipeForm.get('isPublic')?.value ? 'Public' : 'Private' }}
+          </span>
+        </div>
+
+        <p *ngIf="recipeForm.get('addInformation')?.value" class="preview-info">
+          {{ recipeForm.get('addInformation')?.value }}
+        </p>
+
+        <p><strong>Servings:</strong> {{ recipeForm.get('portion')?.value }}</p>
+
+        <div *ngIf="recipeForm.get('imageUrl')?.value" class="preview-image">
+          <img [src]="recipeForm.get('imageUrl')?.value" alt="Preview">
+        </div>
+
+        <div class="preview-ingredients">
+          <h5>Ingredients:</h5>
+          <ul>
+            <li *ngFor="let ing of ingredients.controls">
+              <span *ngIf="ing.get('name')?.value">
+                {{ ing.get('amount')?.value }} {{ ing.get('unit')?.value }} {{ ing.get('name')?.value }}
+              </span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="preview-instructions">
+          <h5>Preparation Steps:</h5>
+          <ol>
+            <li *ngFor="let step of instructions.controls">
+              {{ step.get('text')?.value }}
+            </li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Buttons -->
+  <div class="navigation">
+    <button type="button"
+            (click)="previousStep()"
+            [disabled]="currentStep === 1"
+            class="btn-back">
+      Back
+    </button>
+
+    <button type="button"
+            *ngIf="currentStep < 5"
+            (click)="nextStep()"
+            class="btn-next">
+      Next
+    </button>
+
+    <button type="button"
+            *ngIf="currentStep === 5"
+            (click)="submitRecipe()"
+            [disabled]="!recipeForm.valid"
+            class="btn-submit">
+      {{ isEditMode ? 'Update Recipe' : 'Submit Recipe' }}
+    </button>
+  </div>
+
+  <!-- Draft Save -->
+  <div class="draft-save">
+    <button type="button" (click)="saveDraft()" class="btn-draft">
+      Save Recipe Draft
+    </button>
+  </div>
+</div>

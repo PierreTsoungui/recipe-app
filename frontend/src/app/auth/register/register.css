@@ -1,0 +1,5 @@
+/* Nur register-spezifische Styles */
+li.valid {
+  color: green;
+  font-weight: 600;
+}

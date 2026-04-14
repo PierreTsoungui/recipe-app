@@ -1,0 +1,152 @@
+/* ========================================
+   GEMEINSAME FORMULAR-STYLES
+   ======================================== */
+
+/* Hintergrund für die gesamte Seite (BEIDE Komponenten) */
+.form-page {
+  display: block;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 20px;
+}
+
+/* Formular-Container (Card) */
+.form-container {
+  width: 400px;
+  margin: 50px auto;
+  padding: 30px;
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: linear-gradient(145deg, #ffffff 0%, #f8f9ff 100%);
+}
+
+/* Formular-Titel */
+.form-title {
+  text-align: center;
+  margin-bottom: 20px;
+  color: #333;
+  font-size: 28px;
+}
+
+/* Labels */
+.form-label {
+  display: block;
+  margin-top: 15px;
+  margin-bottom: 5px;
+  font-weight: 600;
+  color: #444;
+  font-size: 0.95rem;
+}
+
+/* Input-Felder und Select */
+.form-control {
+  width: 100%;
+  padding: 10px 12px;
+  margin-top: 3px;
+  margin-bottom: 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  transition: border-color 0.3s, box-shadow 0.3s;
+  box-sizing: border-box;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+/* Fehler-Rahmen für ungültige Felder */
+.form-control.error-border {
+  border-color: #dc3545;
+  background-color: #fff8f8;
+}
+
+/* Buttons */
+.btn {
+  width: 100%;
+  padding: 12px;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  transition: transform 0.2s, box-shadow 0.2s;
+  border-radius: 50px;
+}
+
+.btn-primary {
+  background: linear-gradient(145deg, #1a4ca0, #0f3a7a);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(145deg, #0f3a7a, #0a2c5c);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(26, 76, 160, 0.3);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+/* Fehlermeldungen */
+.error-message {
+  color: #dc3545;
+  font-size: 0.85rem;
+  margin-top: 4px;
+  margin-bottom: 10px;
+  padding: 5px 10px;
+  font-weight: 500;
+  background-color: rgba(220, 53, 69, 0.05);
+  border-radius: 4px;
+  border-left: 3px solid #dc3545;
+}
+
+/* Allgemeine Fehlermeldung (oben) */
+.general-error {
+  margin-top: 0;
+  margin-bottom: 15px;
+  text-align: center;
+  background-color: rgba(220, 53, 69, 0.1);
+  border-left: none;
+  border-radius: 6px;
+  padding: 10px;
+  font-weight: 600;
+}
+
+/* Links */
+.form-links {
+  text-align: center;
+  margin-top: 25px;
+  color: #666;
+  font-size: 14px;
+}
+
+.form-links a {
+  color: #007bff;
+  text-decoration: none;
+  font-weight: 600;
+  margin-left: 5px;
+}
+
+.form-links a:hover {
+  text-decoration: underline;
+  color: #0056b3;
+}
+
+/* Responsive Design */
+@media (max-width: 480px) {
+  .form-container {
+    width: 90%;
+    margin: 20px auto;
+    padding: 20px;
+  }
+  
+  .form-page {
+    padding: 10px;
+  }
+}
