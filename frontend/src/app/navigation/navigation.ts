@@ -40,7 +40,7 @@ export class Navigation {
   logout(): void {
     this.authService.logout().subscribe({
       next: () => {
-        this.router.navigate(['/']);
+        this.router.navigate(['/login']);
         console.log('Successfully logged out');
       },
       error: (err) => {

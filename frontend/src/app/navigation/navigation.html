@@ -19,7 +19,7 @@
     <!-- Angemeldeter User: Profile & Logout -->
     <div *ngIf="(authService.isLoggedIn$ | async)" class="user-menu">
       <button class="btn-profile" (click)="goToProfile()">
-        👤 {{ (authService.user$ | async)?.name || 'Profile' }}
+        👤 {{ (authService.user$ | async)?.username || 'Profile' }}
       </button>
       <button class="btn-logout" (click)="logout()">
         🚪 Logout
