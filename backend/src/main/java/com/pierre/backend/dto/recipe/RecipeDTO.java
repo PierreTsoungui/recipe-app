@@ -33,4 +33,7 @@ public class RecipeDTO {
     
     private int servings;
     private String difficulty;
+    private double avgrating; 
+    private int ratingCount;
+    private  int userRating; // Rating des aktuellen Benutzers für dieses Rezept
 }

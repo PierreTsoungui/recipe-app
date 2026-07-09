@@ -2,9 +2,19 @@ package com.pierre.backend.model;
 
 
 import jakarta.persistence.*;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
-@Table(name = "ratings")
+@Builder
+@Getter
+@Setter
+@Table(name = "ratings",
+    uniqueConstraints = {
+        @UniqueConstraint(columnNames = {"user_id", "recipe_id"})
+    }
+)
 public class Rating {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

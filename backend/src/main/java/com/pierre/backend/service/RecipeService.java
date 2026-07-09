@@ -1,6 +1,8 @@
 package com.pierre.backend.service;
 
 import java.util.List;
+import java.util.Optional;
+
 import com.pierre.backend.dto.recipe.*;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -10,8 +12,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.pierre.backend.model.Ingredient;
 import com.pierre.backend.model.InstructionStep;
+import com.pierre.backend.model.Rating;
 import com.pierre.backend.model.Recipe;
 import com.pierre.backend.model.User;
+import com.pierre.backend.repository.RatingRepository;
 import com.pierre.backend.repository.RecipeRepository;
 import com.pierre.backend.repository.UserRepository;
 
@@ -24,6 +28,7 @@ public class RecipeService {
 
     private final UserRepository userRepository;
     private final RecipeRepository recipeRepository;
+    private final RatingRepository ratingRepository;
 
     // ==================== CREATE ====================
 
@@ -75,10 +80,12 @@ public class RecipeService {
 
     // ==================== READ ====================
 
-    public RecipeDTO getRecipeById(Long id) {
+    public RecipeDTO getRecipeById(Long id, long userId) {
         Recipe recipe = recipeRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Recipe not found with id: " + id));
-        return convertToDTO(recipe);
+        RecipeDTO r = convertToDTO(recipe);
+        r.setUserRating(getRating(id, userId));
+        return r;
     }
 
     public List<RecipeDTO> getAllPublicRecipes() {
@@ -215,6 +222,11 @@ public class RecipeService {
                 .cookTimeInMinutes(recipe.getCookTime())
                 .waitingTimeInMinutes(recipe.getWaitingTime())
                 .restTimeInMinutes(recipe.getRestTime())
+                .avgrating(recipe.getRatings().stream()
+                        .mapToInt(Rating::getRatingValue)
+                        .average()
+                        .orElse(0.0))
+                .ratingCount(recipe.getRatings().size())
                 .ingredients(recipe.getIngredients().stream()
                         .map(i -> new IngredientsDTO(i.getName(), i.getQuantity(), i.getUnit()))
                         .toList())
@@ -224,5 +236,38 @@ public class RecipeService {
                 .userId(recipe.getUser().getId())
                 .username(recipe.getUser().getUsername())
                 .build();
+                
+    }
+     public void rateRecipe(Long recipeId, int rating, Long userId) {
+         if (rating < 1 || rating > 5) {
+            throw new IllegalArgumentException("Rating must be between 1 and 5");
+        }
+
+        Recipe recipe = recipeRepository.findById(recipeId)
+            .orElseThrow(() -> new RuntimeException("Recipe not found"));
+
+        Rating recipeRating = ratingRepository.findByRecipeIdAndUserId(recipeId, userId)
+            .orElseGet(() -> Rating.builder()
+                    .user(getUserById(userId))
+                    .recipe(recipe)
+                    .build());
+
+        recipeRating.setRatingValue(rating);
+        ratingRepository.save(recipeRating);
+
+    log.info("User {} rated recipe {} with {}", userId, recipeId, rating);
+    }
+
+    public  void deleteRating(Long recipeId, Long userId) {
+        Rating rating = ratingRepository.findByRecipeIdAndUserId(recipeId, userId)
+                .orElseThrow(() -> new RuntimeException("The rating does not exist "));
+
+        ratingRepository.delete(rating);
+        log.info("User {} deleted rating for recipe {}", userId, recipeId);
+    }
+
+    public int getRating(Long recipeId, Long userId) {
+        Optional<Rating> ratingOpt = ratingRepository.findByRecipeIdAndUserId(recipeId, userId);
+        return ratingOpt.map(Rating::getRatingValue).orElse(0); // Return 0 if no rating exists
     }
 }

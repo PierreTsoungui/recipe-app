@@ -17,6 +17,13 @@ import com.pierre.backend.dto.recipe.RecipeRequest;
 import com.pierre.backend.service.RecipeService;
 
 import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+
 
 
 @RestController
@@ -47,8 +54,9 @@ public class RecipeController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<RecipeDTO> getRecipeById(@PathVariable Long id) {
-        RecipeDTO recipe = recipeService.getRecipeById(id);
+    public ResponseEntity<RecipeDTO> getRecipeById(@PathVariable Long id, Authentication authentication) {
+        Long userId = (Long) authentication.getPrincipal(); 
+        RecipeDTO recipe = recipeService.getRecipeById(id, userId);
         logger.info("Recipe found: {}:", recipe.getId() );
         return ResponseEntity.ok(recipe);
     }
@@ -85,4 +93,31 @@ public class RecipeController {
         );
     }
 
+    @PostMapping("/{id}/rating")
+    public ResponseEntity<Map<String, String>> handleRating(@PathVariable Long id, @RequestParam int rating, Authentication authentication) {
+        Long userId = (Long) authentication.getPrincipal();
+        recipeService.rateRecipe(id, rating, userId);
+        return ResponseEntity.ok(Map.of("message", "Recipe rated successfully"));
+    }
+    
+   @DeleteMapping("/{id}/rating")
+    public ResponseEntity<Map<String, String>> deleteRating(@PathVariable Long id, Authentication authentication) {
+        Long userId = (Long) authentication.getPrincipal();
+        recipeService.deleteRating(id, userId);
+        return ResponseEntity.ok(Map.of("message", "Rating deleted successfully"));
+    }
+
+    @PutMapping("/{id}/rating")
+    public ResponseEntity<Map<String, String>> updateRating(@PathVariable Long id, @RequestParam int rating, Authentication authentication) {
+        Long userId = (Long) authentication.getPrincipal();
+        recipeService.rateRecipe(id, rating, userId);
+        return ResponseEntity.ok(Map.of("message", "Rating updated successfully"));
+    }
+    @GetMapping("/{id}/rating")
+    public ResponseEntity<Map<String, Integer>> getRating(@PathVariable Long id, Authentication authentication) {
+        Long userId = (Long) authentication.getPrincipal();
+        int rating = recipeService.getRating(id, userId);
+        return ResponseEntity.ok(Map.of("rating", rating));
+    }
+    
 }
