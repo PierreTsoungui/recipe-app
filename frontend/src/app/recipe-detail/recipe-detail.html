@@ -23,8 +23,68 @@
       <button class="back-btn" (click)="goBack()">← Back to Recipes</button>
 
       <div class="owner-actions" *ngIf="isOwner">
-        <button class="edit-btn" (click)="editRecipe()">✏️ Edit</button>
-        <button class="delete-btn" (click)="deleteRecipe()">🗑️ Delete</button>
+        <button class="edit-btn" (click)="editRecipe()"> Edit</button>
+        <button class="delete-btn" (click)="deleteRecipe()"> Delete</button>
+      </div>
+    </div>
+
+    <!-- ===== NEU: RATING BEREICH ÜBER DEM BILD ===== -->
+    <div class="recipe-rating-section">
+      <!-- Durchschnittsanzeige -->
+      <div class="rating-display">
+        <div class="rating-stars">
+          <span *ngFor="let star of [1,2,3,4,5]" 
+                [class.star-filled]="star <= (recipe.avgRating || 0)" 
+                [class.star-empty]="star > (recipe.avgRating || 0)">
+            ★
+          </span>
+        </div>
+        <span class="rating-average">{{ (recipe.avgRating || 0) | number:'1.1-1' }}</span>
+        <span class="rating-count">({{ recipe.ratingCount || 0 }} Bewertung(en))</span>
+      </div>
+
+      <!-- Eigene Bewertung (falls vorhanden) -->
+      <div *ngIf="userRating && userRating > 0" class="user-rating-box">
+        <span class="user-rating-label">Your Rating</span>
+        <div class="user-rating-stars">
+          <span *ngFor="let star of [1,2,3,4,5]" 
+                [class.star-filled]="star <= userRating" 
+                [class.star-empty]="star > userRating">
+            ★
+          </span>
+        </div>
+        <span class="user-rating-value">{{ recipe.userRating }}</span>
+        <div class="user-rating-actions">
+          <button class="rating-action-btn edit-rating" (click)="startEditingRating()" title="edit your rating">
+            edit
+          </button>
+          <button class="rating-action-btn delete-rating" (click)="deleteUserRating()" title="delete your rating">
+            delete
+          </button>
+        </div>
+      </div>
+
+      <!-- Interaktive Bewertung (falls noch nicht bewertet) -->
+      <div *ngIf="!userRating || userRating === 0 || isEditingRating" class="rating-interactive">
+        <span *ngFor="let star of [1,2,3,4,5]" 
+              class="star-btn" 
+              [class.active]="star <= selectedRating"
+              (mouseenter)="hoverRating = star"
+              (mouseleave)="hoverRating = 0"
+              (click)="selectRating(star)">
+          ★
+        </span>
+        <button class="submit-rating-btn" 
+                (click)="submitRating()" 
+                [disabled]="selectedRating === 0">
+          {{ isEditingRating ? 'update' : 'Rate' }}
+        </button>
+        <button *ngIf="isEditingRating" 
+                class="rating-action-btn" 
+                (click)="cancelEditing()" 
+                style="background:none;border:none;color:#666;cursor:pointer;">
+          Cancel
+        </button>
       </div>
     </div>
 
@@ -99,7 +159,7 @@
 
       <!-- Categories Section -->
       <div class="categories-section" *ngIf="recipe.categories && recipe.categories.length > 0">
-        <h2>🏷️ Categories</h2>
+        <h2> Categories</h2>
         <div class="categories-list">
           <span class="category-tag" *ngFor="let category of recipe.categories">
             {{ category.name }}

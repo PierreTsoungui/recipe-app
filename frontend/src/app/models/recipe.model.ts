@@ -20,6 +20,9 @@ export interface Recipe {
   cookTimeInMinutes: number ;
   waitingTimeInMinutes: number;
   restTimeInMinutes : number;
+  avgRating: number; // Durchschnittliche Bewertung
+  ratingCount: number; // Anzahl der Bewertungen
+  userRating: number; // Rating des aktuellen Benutzers für dieses Rezept
 
 }
 

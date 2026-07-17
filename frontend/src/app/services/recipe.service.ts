@@ -41,4 +41,16 @@ export class RecipeService {
       withCredentials: true
     });
   }
+
+  submitRating(recipeId: number, rating: number): Observable<any> {
+    return this.http.post(`${this.apiUrl}/recipes/${recipeId}/rating`, rating , {
+      withCredentials: true
+    });
+  }
+  deleteRating(recipeId: number): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/recipes/${recipeId}/rating`, {
+      withCredentials: true
+    });
+  }
+ 
 }

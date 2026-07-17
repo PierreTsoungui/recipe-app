@@ -58,6 +58,8 @@ export class RecipeDetail implements OnInit, OnDestroy {
       next: (recipe) => {
         this.recipe = recipe;
         this.loading = false;
+        this.userRating = recipe.userRating;
+        console.log('Loaded recipe:', recipe.userRating);
         this.checkOwnership();
         this.cdr.detectChanges();
       },
@@ -101,4 +103,75 @@ export class RecipeDetail implements OnInit, OnDestroy {
   goBack(): void {
     this.router.navigate(['/home']);
   }
+
+
+
+  
+userRating: number = 0;
+selectedRating: number = 0;
+isEditingRating: boolean = false;
+hoverRating: number = 0; 
+selectRating(star: number) {
+  this.selectedRating = star;
+}
+
+submitRating() {
+  if (this.selectedRating === 0) return;
+  
+  this.recipeService.submitRating(this.recipe!.id, this.selectedRating).subscribe({
+    next: () => {
+      this.userRating = this.selectedRating;
+      console.log('Submitted rating:', this.userRating);
+      this.isEditingRating = false;
+      // Aktualisiere die durchschnittliche Bewertung und die Anzahl der Bewertungen
+      this.updateRecipeRating();
+    },
+    error: (err) => {
+      console.error('Error submitting rating:', err);
+      this.error = err.error?.message || 'Failed to submit rating';
+      this.cdr.detectChanges();
+    }
+})
+}
+  
+
+deleteUserRating() {
+  this.recipeService.deleteRating(this.recipe!.id).subscribe({
+    next: () => {
+      this.userRating = 0;
+      this.selectedRating = 0;
+      // Aktualisiere die durchschnittliche Bewertung und die Anzahl der Bewertungen
+        this.updateRecipeRating();
+      
+    },
+    error: (err) => {
+      console.error('Error deleting rating:', err);
+      this.error = err.error?.message || 'Failed to delete rating';
+      this.cdr.detectChanges();
+    }
+  });
+  
+}
+
+startEditingRating() {
+  this.selectedRating = this.userRating;
+  this.isEditingRating = true;
+}
+
+cancelEditing() {
+  this.selectedRating = 0;
+  this.isEditingRating = false;
+}
+
+// Aktualisiere die durchschnittliche Bewertung und die Anzahl der Bewertungen
+updateRecipeRating() {
+  this.recipeService.getRecipeById(this.recipe!.id).subscribe(updatedRecipe => {
+  this.recipe!.avgRating = updatedRecipe.avgRating;
+  console.log('Updated avgRating:', updatedRecipe.avgRating);
+  this.recipe!.ratingCount = updatedRecipe.ratingCount;
+  this.recipe!.userRating = updatedRecipe.userRating;
+  console.log('Updated userRating:', updatedRecipe.userRating);
+  this.cdr.detectChanges();
+  });
+}
 }
