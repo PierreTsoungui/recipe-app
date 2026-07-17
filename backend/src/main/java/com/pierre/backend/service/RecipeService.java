@@ -222,7 +222,7 @@ public class RecipeService {
                 .cookTimeInMinutes(recipe.getCookTime())
                 .waitingTimeInMinutes(recipe.getWaitingTime())
                 .restTimeInMinutes(recipe.getRestTime())
-                .avgrating(recipe.getRatings().stream()
+                .avgRating(recipe.getRatings().stream()
                         .mapToInt(Rating::getRatingValue)
                         .average()
                         .orElse(0.0))
@@ -253,6 +253,7 @@ public class RecipeService {
                     .build());
 
         recipeRating.setRatingValue(rating);
+        recipe.getRatings().add(recipeRating);
         ratingRepository.save(recipeRating);
 
     log.info("User {} rated recipe {} with {}", userId, recipeId, rating);
@@ -269,5 +270,6 @@ public class RecipeService {
     public int getRating(Long recipeId, Long userId) {
         Optional<Rating> ratingOpt = ratingRepository.findByRecipeIdAndUserId(recipeId, userId);
         return ratingOpt.map(Rating::getRatingValue).orElse(0); // Return 0 if no rating exists
+       
     }
 }

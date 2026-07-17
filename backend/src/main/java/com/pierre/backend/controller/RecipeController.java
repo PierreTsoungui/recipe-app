@@ -94,7 +94,7 @@ public class RecipeController {
     }
 
     @PostMapping("/{id}/rating")
-    public ResponseEntity<Map<String, String>> handleRating(@PathVariable Long id, @RequestParam int rating, Authentication authentication) {
+    public ResponseEntity<Map<String, String>> handleRating(@PathVariable Long id, @RequestBody int rating, Authentication authentication) {
         Long userId = (Long) authentication.getPrincipal();
         recipeService.rateRecipe(id, rating, userId);
         return ResponseEntity.ok(Map.of("message", "Recipe rated successfully"));
@@ -107,12 +107,6 @@ public class RecipeController {
         return ResponseEntity.ok(Map.of("message", "Rating deleted successfully"));
     }
 
-    @PutMapping("/{id}/rating")
-    public ResponseEntity<Map<String, String>> updateRating(@PathVariable Long id, @RequestParam int rating, Authentication authentication) {
-        Long userId = (Long) authentication.getPrincipal();
-        recipeService.rateRecipe(id, rating, userId);
-        return ResponseEntity.ok(Map.of("message", "Rating updated successfully"));
-    }
     @GetMapping("/{id}/rating")
     public ResponseEntity<Map<String, Integer>> getRating(@PathVariable Long id, Authentication authentication) {
         Long userId = (Long) authentication.getPrincipal();
